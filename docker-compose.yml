@@ -1,0 +1,15 @@
+services:
+  tilesy:
+    build: .
+    container_name: tilesy
+    restart: unless-stopped
+    env_file:
+      - ${DEPLOY_ENV_FILE:-/home/deploy/.env.tilesy}
+    ports:
+      - "127.0.0.1:5112:8080"
+    networks:
+      - db-network
+
+networks:
+  db-network:
+    external: true

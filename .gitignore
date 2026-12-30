@@ -1,0 +1,13 @@
+bin/
+obj/
+logs/
+node_modules/
+dist/
+.DS_Store
+.env
+appsettings.*.json
+
+# Privat underlag, hör inte hemma i ett publikt repo
+/TILESY.md
+/forlaga.png
+/arkiv/

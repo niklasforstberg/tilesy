@@ -1,0 +1,11 @@
+clientapp/node_modules
+clientapp/dist
+bin/
+obj/
+logs/
+.git/
+.env
+appsettings.*.json
+arkiv/
+*.md
+*.png
