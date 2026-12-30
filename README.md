@@ -25,7 +25,7 @@ cd clientapp && npm install && npm run dev    # klienten på http://localhost:51
 
 Migrationer körs vid start. Skapa en ny med `ASPNETCORE_ENVIRONMENT=Development dotnet ef migrations add <namn>`.
 
-Kontot skapas första gången sidan öppnas. Därefter är registreringen stängd.
+Kontot skapas första gången sidan öppnas. Därefter är registreringen stängd. I drift krävs koden i `Setup__Code`.
 
 ## Fyll kartan
 
@@ -61,4 +61,4 @@ Seedfilen har samma form som `GET /api/world` svarar med:
 
 ## Drift
 
-`deploy.sh` bygger och startar containern. `ConnectionStrings__DefaultConnection` och `Jwt__Key` läses från `/home/deploy/.env.tilesy`.
+`deploy.sh` bygger och startar containern. `ConnectionStrings__DefaultConnection`, `Jwt__Key` och `Setup__Code` läses från `/home/deploy/.env.tilesy`.

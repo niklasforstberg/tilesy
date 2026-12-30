@@ -3,9 +3,9 @@
 //   seed <fil>       fyller en tom databas med regioner och projekt
 //   scan             läser projektmapparna och skickar antal filer, commits och datum
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, hostname } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 
 const dev = process.env.TILESY_PROJECTS ?? resolve(import.meta.dirname, '../../..')
@@ -31,14 +31,19 @@ function files(path) {
 function scan(relative, isPrivate) {
   const path = join(dev, relative)
   if (!existsSync(path)) return null
+  // Sökvägarna kommer från servern och får aldrig leda ut ur projektmappen.
+  if (!realpathSync(path).startsWith(realpathSync(dev) + sep)) throw new Error(`${relative} ligger utanför projektmappen`)
   const all = files(path)
+  // Privata projekt: bara antal filer och datum.
+  const newest = (list) => Math.max(0, ...list.filter(existsSync).map((f) => statSync(f).mtimeMs))
+  if (isPrivate) return { files: all.length, commits: 0, last: newest(all), log: [], waiting: [] }
+
   const cwd = statSync(path).isDirectory() ? path : dirname(path)
   const root = git(cwd, 'rev-parse', '--show-toplevel')
-  const newest = (list) => Math.max(0, ...list.filter(existsSync).map((f) => statSync(f).mtimeMs))
   const waiting = []
 
   if (!root) {
-    if (!isPrivate && all.length > 3) waiting.push('Saknar git')
+    if (all.length > 3) waiting.push('Saknar git')
     return { files: all.length, commits: 0, last: newest(all), log: [], waiting }
   }
 

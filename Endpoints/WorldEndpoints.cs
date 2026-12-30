@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Tilesy.Data;
 using Tilesy.Models;
@@ -61,10 +62,10 @@ public static class WorldEndpoints
                 var seen = scan[project.Id];
                 var activity = project.Activity ??= new ProjectActivity { ProjectId = project.Id };
                 activity.Files = seen.Files;
-                activity.Commits = seen.Commits;
+                activity.Commits = project.Private ? 0 : seen.Commits;
                 activity.LastActive = seen.LastActive is { } ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime : null;
-                activity.Log = seen.Log;
-                activity.Waiting = seen.Waiting;
+                activity.Log = project.Private ? JsonSerializer.SerializeToElement(Array.Empty<object>()) : seen.Log;
+                activity.Waiting = project.Private ? [] : seen.Waiting;
                 activity.ScannedAt = now;
             }
             await db.SaveChangesAsync();
